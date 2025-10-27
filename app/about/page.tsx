@@ -12,7 +12,7 @@ export default function AboutPage() {
             About Uniark
           </h1>
 
-          <div className="space-y-8">
+          <div className="space-y-8 bg-[#2a808d]/20 p-6 sm:p-8 rounded-2xl">
             <div>
               <h2 className="text-2xl font-heading font-bold text-foreground mb-4">Our Mission</h2>
               <p className="text-lg text-muted-foreground leading-relaxed">

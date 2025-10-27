@@ -14,6 +14,7 @@ export default function Navigation() {
     ? "text-white hover:text-white transition-colors font-bold"
     : "text-[#2a808d] hover:text-[#2a808d] transition-colors font-bold"
   const iconClass = isHome && !isScrolled ? "text-white" : "text-[#2a808d]"
+  const brandClass = isHome && !isScrolled ? "text-white" : "text-[#2a808d]"
 
   useEffect(() => {
     const handleScroll = () => {
@@ -36,7 +37,7 @@ export default function Navigation() {
             <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
               <Droplet className="w-5 h-5 text-white" />
             </div>
-            <span className="font-heading font-bold text-lg text-[#2a808d]">Uniark</span>
+            <span className={`font-heading font-bold text-lg ${brandClass}`}>Uniark</span>
           </Link>
 
           {/* Desktop Menu */}
