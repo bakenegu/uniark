@@ -19,18 +19,19 @@ function Counter({ target, suffix }: { target: string; suffix?: string }) {
   const [count, setCount] = useState(0)
   const ref = useRef<HTMLDivElement>(null)
   const [isVisible, setIsVisible] = useState(false)
+  const rafRef = useRef<number | null>(null)
 
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        setIsVisible(true)
-      }
-    })
-
-    if (ref.current) {
-      observer.observe(ref.current)
-    }
-
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true)
+          if (ref.current) observer.unobserve(ref.current)
+        }
+      },
+      { threshold: 0.3 }
+    )
+    if (ref.current) observer.observe(ref.current)
     return () => observer.disconnect()
   }, [])
 
@@ -39,21 +40,22 @@ function Counter({ target, suffix }: { target: string; suffix?: string }) {
 
     const numericTarget = Number.parseFloat(target.replace(/[^0-9.]/g, ""))
     const duration = 2000
-    const steps = 60
-    const increment = numericTarget / steps
+    const start = performance.now()
 
-    let current = 0
-    const interval = setInterval(() => {
-      current += increment
-      if (current >= numericTarget) {
-        setCount(numericTarget)
-        clearInterval(interval)
-      } else {
-        setCount(current)
+    const tick = (now: number) => {
+      const elapsed = Math.min(now - start, duration)
+      const progress = elapsed / duration
+      const value = numericTarget * progress
+      setCount(value >= numericTarget ? numericTarget : value)
+      if (elapsed < duration) {
+        rafRef.current = requestAnimationFrame(tick)
       }
-    }, duration / steps)
+    }
 
-    return () => clearInterval(interval)
+    rafRef.current = requestAnimationFrame(tick)
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current)
+    }
   }, [isVisible, target])
 
   return (

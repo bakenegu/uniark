@@ -6,9 +6,27 @@ import Link from "next/link"
 
 export default function Hero() {
   const [isVisible, setIsVisible] = useState(false)
+  const [parallax, setParallax] = useState(0)
 
   useEffect(() => {
     setIsVisible(true)
+  }, [])
+
+  useEffect(() => {
+    let raf: number | null = null
+    const onScroll = () => {
+      if (raf) return
+      raf = requestAnimationFrame(() => {
+        setParallax(typeof window !== "undefined" ? window.scrollY * 0.5 : 0)
+        raf = null
+      })
+    }
+    window.addEventListener("scroll", onScroll, { passive: true })
+    onScroll()
+    return () => {
+      window.removeEventListener("scroll", onScroll)
+      if (raf) cancelAnimationFrame(raf)
+    }
   }, [])
 
   return (
@@ -17,14 +35,34 @@ export default function Hero() {
       <div
         className="absolute inset-0 z-0"
         style={{
-          backgroundImage: "url(/mining-pit-water.jpeg)",
+          backgroundImage: "url(/uniark-herosection.png)",
           backgroundSize: "cover",
           backgroundPosition: "center",
-          transform: `translateY(${typeof window !== "undefined" ? window.scrollY * 0.5 : 0}px)`,
+          transform: `translateY(${parallax}px)`,
+          willChange: "transform",
         }}
       >
         {/* Overlay */}
         <div className="absolute inset-0 bg-black/40" />
+      </div>
+
+      <div className="absolute inset-0 z-[1] pointer-events-none">
+        <div className="absolute w-40 h-40 rounded-full border-2 border-white/30 top-20 left-10 rotate-slow" />
+        <div className="absolute w-24 h-24 rounded-full border-2 border-primary/40 bottom-24 right-16 rotate-slower" />
+      </div>
+
+      <div className="absolute inset-0 z-[2] pointer-events-none overflow-hidden">
+        {[...Array(12)].map((_, i) => (
+          <div
+            key={i}
+            className="absolute top-0 w-2 h-2 rounded-full bg-white/70 blur-[1px] raindrop"
+            style={{
+              left: `${(i * 8 + (i % 3) * 3) % 100}%`,
+              animationDelay: `${(i % 6) * 0.8}s`,
+              animationDuration: `${4 + (i % 5)}s`,
+            }}
+          />
+        ))}
       </div>
 
       {/* Content */}
@@ -82,6 +120,19 @@ export default function Hero() {
           0%, 100% { transform: translateY(0px); }
           50% { transform: translateY(-20px); }
         }
+        @keyframes rotate360 {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        .rotate-slow { animation: rotate360 20s linear infinite; }
+        .rotate-slower { animation: rotate360 35s linear infinite; }
+        @keyframes raindrop {
+          0% { transform: translateY(-10%); opacity: 0; }
+          10% { opacity: 0.6; }
+          90% { opacity: 0.6; }
+          100% { transform: translateY(110%); opacity: 0; }
+        }
+        .raindrop { animation-name: raindrop; animation-timing-function: linear; animation-iteration-count: infinite; }
       `}</style>
     </section>
   )

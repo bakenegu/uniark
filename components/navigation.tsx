@@ -1,12 +1,19 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { usePathname } from "next/navigation"
 import { Menu, X, Droplet } from "lucide-react"
 import Link from "next/link"
 
 export default function Navigation() {
   const [isOpen, setIsOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
+  const pathname = usePathname()
+  const isHome = pathname === "/"
+  const linkClass = isHome && !isScrolled
+    ? "text-white hover:text-white transition-colors font-bold"
+    : "text-[#2a808d] hover:text-[#2a808d] transition-colors font-bold"
+  const iconClass = isHome && !isScrolled ? "text-white" : "text-[#2a808d]"
 
   useEffect(() => {
     const handleScroll = () => {
@@ -29,18 +36,18 @@ export default function Navigation() {
             <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
               <Droplet className="w-5 h-5 text-white" />
             </div>
-            <span className="font-heading font-bold text-lg text-foreground">Uniark</span>
+            <span className="font-heading font-bold text-lg text-[#2a808d]">Uniark</span>
           </Link>
 
           {/* Desktop Menu */}
           <div className="hidden md:flex items-center gap-8">
-            <Link href="/services" className="text-foreground hover:text-primary transition-colors">
+            <Link href="/services" className={linkClass}>
               Services
             </Link>
-            <Link href="/about" className="text-foreground hover:text-primary transition-colors">
+            <Link href="/about" className={linkClass}>
               About
             </Link>
-            <Link href="/contact" className="text-foreground hover:text-primary transition-colors">
+            <Link href="/contact" className={linkClass}>
               Contact
             </Link>
           </div>
@@ -56,7 +63,7 @@ export default function Navigation() {
           </div>
 
           {/* Mobile Menu Button */}
-          <button className="md:hidden" onClick={() => setIsOpen(!isOpen)}>
+          <button className={`md:hidden ${iconClass}`} onClick={() => setIsOpen(!isOpen)}>
             {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
         </div>
@@ -64,13 +71,13 @@ export default function Navigation() {
         {/* Mobile Menu */}
         {isOpen && (
           <div className="md:hidden pb-4 space-y-4">
-            <Link href="/services" className="block text-foreground hover:text-primary">
+            <Link href="/services" className={`block ${linkClass}`}>
               Services
             </Link>
-            <Link href="/about" className="block text-foreground hover:text-primary">
+            <Link href="/about" className={`block ${linkClass}`}>
               About
             </Link>
-            <Link href="/contact" className="block text-foreground hover:text-primary">
+            <Link href="/contact" className={`block ${linkClass}`}>
               Contact
             </Link>
             <Link
